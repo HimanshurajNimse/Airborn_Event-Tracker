@@ -1,0 +1,94 @@
+name: Airborn Scheduled Crawler & Internet Verifier
+
+on:
+  schedule:
+    # Off-minute jittered schedules avoid GitHub Actions top-of-hour queue drops:
+    # 1. Daily discovery + live official-site date verification (05:47 IST)
+    - cron: '17 0 * * *'
+    # 2. Every 48h refresh of upcoming/TBC events, registration deadlines & unverified sponsorships (17:53 IST)
+    - cron: '23 12 */2 * *'
+    # 3. Weekly Monday deep sponsorship & business organizer contact verification (07:11 IST)
+    - cron: '41 1 * * 1'
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: 'Crawler pipeline run mode'
+        required: false
+        default: 'manual'
+        type: choice
+        options:
+          - manual
+          - crawl_daily
+          - refresh_48h
+          - deadline_check
+          - sponsorship_weekly
+          - verify_only
+      ignore_conditional_cache:
+        description: 'Force full page re-parse even if ETag/SHA-256 hash is unchanged'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# Never overlap crawls against external domains or D1 write quota
+concurrency:
+  group: airborn-crawler-ingest
+  cancel-in-progress: false
+
+jobs:
+  discover-and-verify:
+    name: Polite Crawl, Official-URL Verification & Signed D1 Ingest
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: crawler
+    env:
+      AIRBORN_WORKER_URL: ${{ secrets.AIRBORN_WORKER_URL }}
+      INGEST_HMAC_SECRET: ${{ secrets.INGEST_HMAC_SECRET }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.12 with dependency cache
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: 'crawler/uv.lock'
+
+      - name: Sync locked crawler dependencies
+        run: uv sync --locked
+
+      - name: Resolve run_type from schedule or manual dispatch
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_type=${{ inputs.run_type || 'manual' }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "41 1 * * 1" ]; then
+            echo "run_type=sponsorship_weekly" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "23 12 */2 * *" ]; then
+            echo "run_type=refresh_48h" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_type=crawl_daily" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Execute quota-aware crawl & internet verification (or dry-run if secrets unset)
+        run: |
+          if [ -z "$AIRBORN_WORKER_URL" ] || [ -z "$INGEST_HMAC_SECRET" ]; then
+            echo "::notice::AIRBORN_WORKER_URL or INGEST_HMAC_SECRET secret not configured yet. Running offline fixture dry-run check."
+            uv run --python 3.12 python -m airborn_crawler.pipeline --demo-fixtures --dry-run --run-type "${{ steps.mode.outputs.run_type }}"
+            exit 0
+          fi
+
+          EXTRA_FLAGS=""
+          if [ "${{ inputs.ignore_conditional_cache }}" = "true" ]; then
+            EXTRA_FLAGS="--ignore-conditional-cache"
+          fi
+
+          uv run --python 3.12 python -m airborn_crawler.pipeline \
+            --worker-url "$AIRBORN_WORKER_URL" \
+            --run-type "${{ steps.mode.outputs.run_type }}" \
+            $EXTRA_FLAGS

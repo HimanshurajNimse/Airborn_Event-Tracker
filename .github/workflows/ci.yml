@@ -1,0 +1,67 @@
+name: Airborn CI (Free Tier)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on rapid pushes to conserve free GitHub Actions minutes
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  worker-and-web:
+    name: TypeScript Build, Vitest & Wrangler Dry-Run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Build @airborn/shared, @airborn/web & typecheck @airborn/worker
+        run: npm run build
+
+      - name: Run Worker Vitest suite (Auth, Quota Governor, Scoring, Ingest, Phase 3 & Watchdog)
+        run: npm test
+
+      - name: Verify Cloudflare Worker bundle size & dry-run deploy
+        working-directory: apps/worker
+        run: npx wrangler deploy --dry-run --outdir=.wrangler/dry-run
+
+  python-crawler:
+    name: Python 3.12 Crawler & Verifier Agent Pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: crawler
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.12 with dependency cache
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: 'crawler/uv.lock'
+
+      - name: Sync locked crawler dependencies
+        run: uv sync --locked
+
+      - name: Run crawler & internet verification test suite
+        run: uv run --python 3.12 pytest

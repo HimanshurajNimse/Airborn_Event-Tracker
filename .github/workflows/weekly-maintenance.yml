@@ -1,0 +1,51 @@
+name: Airborn Weekly Health & Official-Site Verification
+
+on:
+  schedule:
+    # Weekly Sunday 20:37 UTC (Monday 02:07 IST): re-verifies TBC & upcoming official event URLs
+    - cron: '37 20 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: airborn-weekly-maintenance
+  cancel-in-progress: true
+
+jobs:
+  health-and-verify:
+    name: Worker Health Check & Official-URL Re-Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      AIRBORN_WORKER_URL: ${{ secrets.AIRBORN_WORKER_URL }}
+      INGEST_HMAC_SECRET: ${{ secrets.INGEST_HMAC_SECRET }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.12 with dependency cache
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: 'crawler/uv.lock'
+
+      - name: Sync crawler environment
+        working-directory: crawler
+        run: uv sync --locked
+
+      - name: Check Worker /api/v1/health & run verify_only sweep
+        working-directory: crawler
+        run: |
+          if [ -z "$AIRBORN_WORKER_URL" ] || [ -z "$INGEST_HMAC_SECRET" ]; then
+            echo "::notice::Production Worker secrets not configured yet; skipping remote health & verify_only sweep."
+            exit 0
+          fi
+
+          curl --fail --silent --show-error "${AIRBORN_WORKER_URL%/}/api/v1/health"
+          echo ""
+          uv run --python 3.12 python -m airborn_crawler.pipeline \
+            --worker-url "$AIRBORN_WORKER_URL" \
+            --run-type verify_only
