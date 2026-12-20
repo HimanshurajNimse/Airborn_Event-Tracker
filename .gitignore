@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Cloudflare & Local Secrets (NEVER COMMIT)
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# Database backups & exports (DPDP Act 2023: never commit personal data exports)
+exports/
+backups/
+*.sqlite
+*.sqlite3
+*.db
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

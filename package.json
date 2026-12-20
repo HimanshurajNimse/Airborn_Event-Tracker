@@ -1,0 +1,28 @@
+{
+  "name": "airborn-event-intelligence",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Airborn Event Intelligence (PRD v1.1) — Zero-cost sports event & sponsorship intelligence platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n WORKER,WEB -c cyan,green \"npm --workspace @airborn/worker run dev\" \"npm --workspace @airborn/web run dev\"",
+    "dev:worker": "npm --workspace @airborn/worker run dev",
+    "dev:web": "npm --workspace @airborn/web run dev",
+    "db:migrate": "npm --workspace @airborn/worker run db:migrate",
+    "db:seed": "npm --workspace @airborn/worker run db:seed",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "build": "npm --workspace @airborn/shared run typecheck && npm --workspace @airborn/web run build && npm --workspace @airborn/worker run typecheck",
+    "test": "npm --workspace @airborn/worker run test",
+    "typecheck": "npm --workspace @airborn/shared run typecheck && npm --workspace @airborn/worker run typecheck && npm --workspace @airborn/web run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
