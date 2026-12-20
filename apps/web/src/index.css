@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --ab-canvas: #f3f1ea;
+    --ab-surface: #ffffff;
+    --ab-surface-subtle: #fafaf7;
+    --ab-toolbar: #faf9f5;
+    --ab-sidebar: #252923;
+    --ab-sidebar-active: #3d4436;
+    --ab-sidebar-card: #30352f;
+    --ab-ink: #252923;
+    --ab-ink-muted: #60645e;
+    --ab-ink-faint: #777a78;
+    --ab-border: #e1dfd6;
+    --ab-border-control: #dddcd2;
+    --ab-track: #edede5;
+    --ab-accent: #78816a;
+    --ab-accent-strong: #455339;
+    --ab-btn-primary-bg: #252923;
+    --ab-btn-primary-text: #ffffff;
+    --ab-btn-primary-hover: #343a31;
+    --ab-badge-pos-bg: #e5e8db;
+    --ab-badge-pos-text: #414d34;
+    --ab-badge-rev-bg: #efe7d7;
+    --ab-badge-rev-text: #6d573b;
+    --ab-badge-neu-bg: #ebece8;
+    --ab-badge-neu-text: #60645e;
+    --ab-badge-crit-bg: #f5e4e1;
+    --ab-badge-crit-text: #8b3a2e;
+    --ab-avatar-bg: #e3e6d9;
+    --ab-avatar-text: #252923;
+    --ab-table-head: #f3f1ea;
+    --ab-alert-err-border: #d9b3ac;
+    --ab-alert-ok-border: #c5ceb8;
+    --ab-alert-rev-border: #dfd3bd;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --ab-canvas: #131612;
+    --ab-surface: #1b1f19;
+    --ab-surface-subtle: #222720;
+    --ab-toolbar: #171a15;
+    --ab-sidebar: #0e110d;
+    --ab-sidebar-active: #2e3529;
+    --ab-sidebar-card: #1a1f18;
+    --ab-ink: #f1efe8;
+    --ab-ink-muted: #a6aca0;
+    --ab-ink-faint: #7f8679;
+    --ab-border: #2c3229;
+    --ab-border-control: #353d31;
+    --ab-track: #2a3027;
+    --ab-accent: #8f9b7e;
+    --ab-accent-strong: #b8c5a3;
+    --ab-btn-primary-bg: #e5e8db;
+    --ab-btn-primary-text: #1b1f19;
+    --ab-btn-primary-hover: #d5dac7;
+    --ab-badge-pos-bg: #283222;
+    --ab-badge-pos-text: #c2d1ab;
+    --ab-badge-rev-bg: #352d1f;
+    --ab-badge-rev-text: #e2cfa9;
+    --ab-badge-neu-bg: #262b24;
+    --ab-badge-neu-text: #b7bdb2;
+    --ab-badge-crit-bg: #3b2220;
+    --ab-badge-crit-text: #f0b0a8;
+    --ab-avatar-bg: #2e3529;
+    --ab-avatar-text: #f1efe8;
+    --ab-table-head: #222720;
+    --ab-alert-err-border: #6b3732;
+    --ab-alert-ok-border: #43543a;
+    --ab-alert-rev-border: #5c4d35;
+  }
+
+  body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--ab-canvas);
+    color: var(--ab-ink);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+}
