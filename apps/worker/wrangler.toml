@@ -1,0 +1,23 @@
+name = "airborn-event-intelligence"
+main = "src/index.ts"
+compatibility_date = "2025-02-14"
+
+# Single dispatcher cron (PRD v1.1 Sec 1.1 & Sec 18: limit is 5 per free account; we use 1)
+[triggers]
+crons = ["0 */6 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "airborn-events-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+APP_ENV = "production"
+DEV_AUTH_ENABLED = "false"
+SESSION_COOKIE_SECURE = "true"
+AI_ENABLED = "false"
+VECTORIZE_ENABLED = "false"
+TELEGRAM_ENABLED = "false"
+TURNSTILE_ENABLED = "false"
+GITHUB_DISPATCH_ENABLED = "false"
