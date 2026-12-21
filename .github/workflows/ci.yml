@@ -57,11 +57,12 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.12'
+          working-directory: crawler
           enable-cache: true
           cache-dependency-glob: 'crawler/uv.lock'
 
-      - name: Sync locked crawler dependencies
-        run: uv sync --locked
+      - name: Sync locked crawler & dev test dependencies
+        run: uv sync --locked --extra dev
 
       - name: Run crawler & internet verification test suite
-        run: uv run --python 3.12 pytest
+        run: uv run --extra dev --python 3.12 pytest -v

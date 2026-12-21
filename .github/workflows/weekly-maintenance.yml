@@ -29,6 +29,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.12'
+          working-directory: crawler
           enable-cache: true
           cache-dependency-glob: 'crawler/uv.lock'
 
