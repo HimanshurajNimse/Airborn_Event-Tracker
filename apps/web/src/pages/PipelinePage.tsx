@@ -335,7 +335,7 @@ export function PipelinePage({ user }: { user: ApiUser }) {
           <button
             type="button"
             onClick={() => setShowAddForm((s) => !s)}
-            className="px-4 py-2 rounded-[5px] bg-[var(--ab-accent-solid)] text-white text-[13px] font-semibold hover:opacity-90 transition cursor-pointer"
+            className="px-4 py-2 rounded-[5px] bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] text-[13px] font-semibold hover:opacity-90 transition cursor-pointer"
           >
             {showAddForm ? 'Close form' : '+ Add event to pipeline'}
           </button>
@@ -438,7 +438,7 @@ export function PipelinePage({ user }: { user: ApiUser }) {
             <button
               type="submit"
               disabled={adding || !newEventId}
-              className="px-4 py-2 rounded-[5px] bg-[var(--ab-accent-solid)] text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 rounded-[5px] bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
             >
               {adding ? 'Adding…' : 'Create pipeline card'}
             </button>
@@ -572,7 +572,7 @@ export function PipelinePage({ user }: { user: ApiUser }) {
                   onClick={() => setInspectorTab(tab)}
                   className={`px-3 py-1.5 rounded-[5px] text-[12px] font-semibold cursor-pointer ${
                     inspectorTab === tab
-                      ? 'bg-[var(--ab-accent-solid)] text-white'
+                      ? 'bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)]'
                       : 'bg-[var(--ab-surface-subtle)] text-[var(--ab-ink-secondary)] border border-[var(--ab-border)]'
                   }`}
                 >
@@ -649,7 +649,7 @@ export function PipelinePage({ user }: { user: ApiUser }) {
                   <button
                     type="submit"
                     disabled={savingDetail}
-                    className="px-4 py-2 rounded-[5px] bg-[var(--ab-accent-solid)] text-white text-[12px] font-semibold cursor-pointer"
+                    className="px-4 py-2 rounded-[5px] bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] text-[12px] font-semibold cursor-pointer"
                   >
                     {savingDetail ? 'Saving…' : 'Save changes'}
                   </button>
@@ -702,7 +702,7 @@ export function PipelinePage({ user }: { user: ApiUser }) {
                   <div className="md:col-span-4 flex justify-end">
                     <button
                       type="submit"
-                      className="px-3.5 py-1.5 rounded-[5px] bg-[var(--ab-accent-solid)] text-white text-[12px] font-semibold cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-[5px] bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] text-[12px] font-semibold cursor-pointer"
                     >
                       Log manual outreach
                     </button>
@@ -766,7 +766,7 @@ export function PipelinePage({ user }: { user: ApiUser }) {
                   <button
                     type="submit"
                     disabled={generatingPitch}
-                    className="px-4 py-1.5 rounded-[5px] bg-[var(--ab-accent-solid)] text-white text-[12px] font-semibold cursor-pointer"
+                    className="px-4 py-1.5 rounded-[5px] bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] text-[12px] font-semibold cursor-pointer"
                   >
                     {generatingPitch ? 'Drafting…' : 'Generate deterministic pitch draft'}
                   </button>
@@ -808,7 +808,7 @@ export function PipelinePage({ user }: { user: ApiUser }) {
                             <button
                               type="button"
                               onClick={() => handleUpdatePitchStatus(draft.id, 'reviewed')}
-                              className="px-2.5 py-1 rounded text-[11px] font-semibold bg-[var(--ab-accent-solid)] text-white cursor-pointer"
+                              className="px-2.5 py-1 rounded text-[11px] font-semibold bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] cursor-pointer"
                             >
                               Mark reviewed
                             </button>

@@ -266,7 +266,7 @@ export function PublicSubmitPage() {
               <button
                 type="submit"
                 disabled={submitting || !consentDpdp}
-                className="w-full py-2.5 rounded-[5px] bg-[var(--ab-accent-solid)] text-white text-[13px] font-semibold hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
+                className="w-full py-2.5 rounded-[5px] bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] text-[13px] font-semibold hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
               >
                 {submitting ? 'Submitting for moderation…' : 'Submit event for moderation'}
               </button>

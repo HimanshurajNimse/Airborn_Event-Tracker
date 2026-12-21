@@ -12,6 +12,7 @@
     --ab-sidebar-active: #3d4436;
     --ab-sidebar-card: #30352f;
     --ab-ink: #252923;
+    --ab-ink-secondary: #434840;
     --ab-ink-muted: #60645e;
     --ab-ink-faint: #777a78;
     --ab-border: #e1dfd6;
@@ -19,9 +20,13 @@
     --ab-track: #edede5;
     --ab-accent: #78816a;
     --ab-accent-strong: #455339;
+    --ab-accent-solid: #252923;
+    --ab-accent-text: #455339;
     --ab-btn-primary-bg: #252923;
     --ab-btn-primary-text: #ffffff;
     --ab-btn-primary-hover: #343a31;
+    --ab-pill-olive-bg: #e5e8db;
+    --ab-pill-olive-text: #414d34;
     --ab-badge-pos-bg: #e5e8db;
     --ab-badge-pos-text: #414d34;
     --ab-badge-rev-bg: #efe7d7;
@@ -48,6 +53,7 @@
     --ab-sidebar-active: #2e3529;
     --ab-sidebar-card: #1a1f18;
     --ab-ink: #f1efe8;
+    --ab-ink-secondary: #c9cec2;
     --ab-ink-muted: #a6aca0;
     --ab-ink-faint: #7f8679;
     --ab-border: #2c3229;
@@ -55,9 +61,13 @@
     --ab-track: #2a3027;
     --ab-accent: #8f9b7e;
     --ab-accent-strong: #b8c5a3;
+    --ab-accent-solid: #3d4736;
+    --ab-accent-text: #b8c5a3;
     --ab-btn-primary-bg: #e5e8db;
     --ab-btn-primary-text: #1b1f19;
     --ab-btn-primary-hover: #d5dac7;
+    --ab-pill-olive-bg: #283222;
+    --ab-pill-olive-text: #c2d1ab;
     --ab-badge-pos-bg: #283222;
     --ab-badge-pos-text: #c2d1ab;
     --ab-badge-rev-bg: #352d1f;

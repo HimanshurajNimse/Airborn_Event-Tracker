@@ -340,9 +340,9 @@ describe('Phase 4 — Pipeline Kanban, Pitch Drafts, Public /submit, Telegram, .
     const env = createEnv();
     const planner = await loginAs(env, 'planner@airborn.local');
 
-    // Mark an existing event as a completed 2026 edition
+    // Mark an existing event as a completed 2023-10-15 edition to verify rollover always lands in the future (2027+)
     await env.DB.prepare(
-      `UPDATE events SET start_at_utc = '2026-02-14T00:30:00.000Z', status = 'completed' WHERE id = 'evt_nashik_trail_2027'`,
+      `UPDATE events SET start_at_utc = '2023-10-15T00:30:00.000Z', status = 'completed' WHERE id = 'evt_nashik_trail_2027'`,
     ).run();
 
     const refreshRes = await app.request(
@@ -366,9 +366,10 @@ describe('Phase 4 — Pipeline Kanban, Pitch Drafts, Public /submit, Telegram, .
     expect(listRes.status).toBe(200);
     const listJson = (await listRes.json()) as {
       series: Array<{ series_name: string }>;
-      forecast_events: Array<{ status: string }>;
+      forecast_events: Array<{ status: string; start_at_utc: string }>;
     };
     expect(listJson.series.length).toBeGreaterThanOrEqual(1);
     expect(listJson.forecast_events.every((e) => e.status === 'forecast_inferred')).toBe(true);
+    expect(listJson.forecast_events.every((e) => new Date(e.start_at_utc).getTime() > Date.now())).toBe(true);
   });
 });

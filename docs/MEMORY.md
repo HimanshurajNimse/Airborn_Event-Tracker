@@ -47,7 +47,7 @@ This file records verified facts about the project state, user preferences, and 
     - Editorial Light/Dark UI (`apps/web/`): `PipelinePage.tsx` (8-stage Kanban, deal inspector, outreach logger, pitch draft workspace), `PublicSubmitPage.tsx` (`/submit`), `SubmissionsPage.tsx` (`/submissions`), `DistributionsPanel.tsx` (Settings → `Distributions & alerts` tab), and `+ Add to pipeline` button on `EventDetailPage.tsx`.
     - Automated verification: `npm run build` PASS (`134.99 KiB` gzip web JS), Vitest `21/21` PASS (5 files), Python `pytest` `9/9` PASS, `wrangler deploy --dry-run` PASS (`79.74 KiB` gzip).
 - **Current Checkpoint**: **Paused before Phase 5** (awaiting explicit user approval for the Tiered Cited Research Assistant).
-- **Local Dev Servers**: Stopped (restart with `npm run dev` whenever previewing).
+- **Local Dev Servers**: **Running** (`http://localhost:5173` and `http://127.0.0.1:8787`, task `task-1047`) after full Phases 0–4 end-to-end verification (`9/9` live browser flows PASS, `21/21` Vitest PASS, `9/9` Python `pytest` PASS).
 
 ---
 
@@ -81,11 +81,10 @@ This file records verified facts about the project state, user preferences, and 
   - Windows `curl.exe` using Schannel behind the sandbox proxy may fail revocation checks (`SEC_E_UNTRUSTED_ROOT` / exit `60`); pass `--cacert $env:SSL_CERT_FILE --ssl-no-revoke` when fetching HTTPS assets with `curl.exe`.
   - Windows `localhost` can resolve to IPv6 `::1`; Wrangler dev is pinned to `--ip 127.0.0.1 --port 8787` to align with Vite's proxy.
   - The built-in `browser` subagent hit `RESOURCE_EXHAUSTED` (429) on `flash` during the last visual pass; avoid spawning it unnecessarily when quota-limited.
-  - Visual screenshot verification of `/sources` and `/settings` in the restyled theme (both light and dark modes) is still pending a live browser session once browser quota resets or when the user runs `npm run dev` locally.
+  - Full 9-flow live browser E2E walkthrough across `/submit`, `/`, `/events`, `/events/:id`, `/sponsorship`, `/pipeline`, `/submissions`, `/sources`, and `/settings` (`Distributions & alerts`) verified in both Light and Dark modes (`0` console/HTTP errors).
 
 ---
 
 ## 4. Open Items & Pending Next Steps
 
-- **UI Visual Spot-Check (when user next runs `npm run dev`)**: Spot-check Light/Dark toggle on `/`, `/events`, `/events/:id`, `/sponsorship`, `/sources`, `/settings`, and `/login`, plus verify browser tab favicon.
-- **Phase 4 (Workflow & Distribution — awaiting approval)**: Sponsorship Pipeline Kanban board (`identified` → `won`/`lost`/`not_now`), pitch drafts (human-reviewed, sourced stats only), public organizer `/submit` form (Turnstile + honeypot + moderation queue), Telegram bot & alerts, `.ics` calendar feeds, and recurring event forecasts.
+- **Phase 5 (Tiered Cited Research Assistant — awaiting approval)**: Tier 1 Deterministic D1 `events_fts` (FTS5) + structured SQL cited answers (default at `₹0` with `AI_ENABLED="false"`), plus optional Tier 2 Vectorize semantic retrieval and Tier 3 Workers AI cited synthesis behind feature flags and `QuotaGovernor` neuron protection.

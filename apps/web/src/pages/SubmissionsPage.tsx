@@ -120,7 +120,7 @@ export function SubmissionsPage({ user }: { user: ApiUser }) {
             onClick={() => setFilter(tab)}
             className={`px-3 py-1.5 rounded-[5px] text-[12px] font-semibold capitalize cursor-pointer ${
               filter === tab
-                ? 'bg-[var(--ab-accent-solid)] text-white'
+                ? 'bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)]'
                 : 'bg-[var(--ab-surface)] border border-[var(--ab-border-control)] text-[var(--ab-ink-secondary)]'
             }`}
           >
@@ -191,7 +191,7 @@ export function SubmissionsPage({ user }: { user: ApiUser }) {
                   <button
                     type="button"
                     onClick={() => handleModerate(sub.id, 'approve')}
-                    className="px-3.5 py-1.5 rounded-[5px] bg-[var(--ab-accent-solid)] text-white text-[12px] font-semibold cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-[5px] bg-[var(--ab-btn-primary-bg)] text-[var(--ab-btn-primary-text)] text-[12px] font-semibold cursor-pointer"
                   >
                     Approve & publish
                   </button>

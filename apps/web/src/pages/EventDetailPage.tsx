@@ -247,7 +247,7 @@ export function EventDetailPage({ user }: { user: ApiUser }) {
             <button
               type="button"
               onClick={addToPipeline}
-              className="inline-flex items-center rounded-[6px] bg-[var(--ab-accent-solid)] px-[14px] py-[10px] text-[12px] font-semibold text-white hover:opacity-90 transition cursor-pointer"
+              className="inline-flex items-center rounded-[6px] bg-[var(--ab-btn-primary-bg)] px-[14px] py-[10px] text-[12px] font-semibold text-[var(--ab-btn-primary-text)] hover:bg-[var(--ab-btn-primary-hover)] transition cursor-pointer"
             >
               + Add to pipeline
             </button>

@@ -1513,6 +1513,13 @@ export function registerPhase4Routes(app: Hono<AppContext>): void {
     const now = new Date();
     const nowIso = now.toISOString();
 
+    // Clean up any stale forecast_inferred rows whose window has already elapsed
+    await c.env.DB.prepare(
+      `DELETE FROM events WHERE status = 'forecast_inferred' AND start_at_utc IS NOT NULL AND start_at_utc <= ?`,
+    )
+      .bind(nowIso)
+      .run();
+
     // Group confirmed & completed events by (normalized_stem, city) with known start_at_utc
     const rows = await c.env.DB.prepare(
       `SELECT e.id, e.title, e.normalized_stem, e.city, e.start_at_utc, e.status, e.primary_url,
@@ -1565,11 +1572,17 @@ export function registerPhase4Routes(app: Hono<AppContext>): void {
       if (hasFutureConfirmed && years.length < 2) continue;
 
       const typicalMonth = latestDate.getUTCMonth() + 1;
-      const typicalDay = Math.min(28, latestDate.getUTCDate());
-      const nextYear = hasFutureConfirmed ? latestYear + 1 : Math.max(now.getUTCFullYear(), latestYear + 1);
-      const forecastDateIso = new Date(
+      const typicalDay = Math.min(28, Math.max(1, latestDate.getUTCDate()));
+      let nextYear = hasFutureConfirmed ? latestYear + 1 : Math.max(now.getUTCFullYear(), latestYear + 1);
+      let forecastDateIso = new Date(
         `${nextYear}-${String(typicalMonth).padStart(2, '0')}-${String(typicalDay).padStart(2, '0')}T06:00:00+05:30`,
       ).toISOString();
+      if (new Date(forecastDateIso).getTime() <= now.getTime()) {
+        nextYear = now.getUTCFullYear() + 1;
+        forecastDateIso = new Date(
+          `${nextYear}-${String(typicalMonth).padStart(2, '0')}-${String(typicalDay).padStart(2, '0')}T06:00:00+05:30`,
+        ).toISOString();
+      }
       const forecastRegOpenIso = new Date(new Date(forecastDateIso).getTime() - 90 * 24 * 3_600_000).toISOString();
       const confidence = years.length >= 3 ? 'high' : years.length === 2 ? 'medium' : 'low';
       const editionHistory = years.map((yr) => ({
