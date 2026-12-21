@@ -1,8 +1,21 @@
 import type { UserRole } from '@airborn/shared';
 
+export interface WorkersAiBinding {
+  run(model: string, input: Record<string, unknown>): Promise<unknown>;
+}
+
+export interface VectorizeBinding {
+  query(
+    vector: number[],
+    options?: { topK?: number; returnMetadata?: boolean | 'all' | 'none' },
+  ): Promise<{ matches?: Array<{ id: string; score: number }> }>;
+}
+
 export interface Env {
   DB: D1Database;
   ASSETS?: Fetcher;
+  AI?: WorkersAiBinding;
+  VECTORIZE?: VectorizeBinding;
   APP_ENV?: string;
   DEV_AUTH_ENABLED?: string;
   SESSION_COOKIE_SECURE?: string;

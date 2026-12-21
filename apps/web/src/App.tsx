@@ -14,12 +14,13 @@ import { getInitials } from './components/Badges';
 import { apiFetch, setCsrfToken, type ApiUser } from './lib/api';
 import { ThemeToggleButton } from './lib/theme';
 import { AdminPage } from './pages/AdminPage';
+import { AssistantPage } from './pages/AssistantPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PipelinePage } from './pages/PipelinePage';
-import { LegalDpdpPage, PhaseModulePreviewPage } from './pages/PreferencesPage';
+import { LegalDpdpPage } from './pages/PreferencesPage';
 import { PublicSubmitPage } from './pages/PublicSubmitPage';
 import { SourcesPage } from './pages/SourcesPage';
 import { SponsorshipPage } from './pages/SponsorshipPage';
@@ -305,18 +306,7 @@ function AuthenticatedShell({ user, onLogout }: { user: ApiUser; onLogout: () =>
             <Route path="/preferences" element={<Navigate to="/settings?tab=workspace" replace />} />
             <Route path="/sponsorship" element={<SponsorshipPage user={user} />} />
             <Route path="/pipeline" element={<PipelinePage user={user} />} />
-            <Route
-              path="/assistant"
-              element={
-                <PhaseModulePreviewPage
-                  eyebrow="RESEARCH  /  ASSISTANT"
-                  title="Research assistant"
-                  subtitle="Ask about events, audiences and opportunities. Check the evidence behind each answer."
-                  phase="Phase 5 Module — Paused Awaiting Approval"
-                  summary="Three-tier cited research assistant: Tier 1 Deterministic D1 FTS5 citations (default at ₹0 with AI off), plus optional Vectorize semantic recall and Workers AI summaries."
-                />
-              }
-            />
+            <Route path="/assistant" element={<AssistantPage user={user} />} />
             <Route path="/submissions" element={<SubmissionsPage user={user} />} />
           </Routes>
         </main>

@@ -11,8 +11,8 @@ This file defines how any coding agent or developer operates inside the **AirBor
 | Path | Purpose | Runtime / Stack |
 | :--- | :--- | :--- |
 | `packages/shared/` | Shared Zod schemas, API types, quota thresholds, scoring weights, constants | TypeScript (`@airborn/shared`) |
-| `apps/worker/` | Cloudflare Worker API, auth, Quota Governor, HMAC `/ingest`, read-cached scoring, Phase 3 feedback/recommendations/sponsorship/organizers & DPDP redaction, cron watchdog, D1 migrations & seeds | TypeScript + Hono + D1 + Web Crypto (`@airborn/worker`) |
-| `apps/web/` | Editorial React + Vite + Tailwind v4 installable PWA (Light & Dark themes: Overview, Discover, Event Profile, Sponsorship & Organizers/DPDP, Sources, Settings) | React 19 + Vite 6 + Tailwind v4 (`@airborn/web`) |
+| `apps/worker/` | Cloudflare Worker API, auth, Quota Governor, HMAC `/ingest`, read-cached scoring, Phase 3 feedback/recommendations/sponsorship/organizers & DPDP redaction, Phase 4 Pipeline/Pitch/Submit/Telegram/`.ics`/Forecasts, Phase 5 Tiered Cited Research Assistant, cron watchdog, D1 migrations & seeds | TypeScript + Hono + D1 + Web Crypto (`@airborn/worker`) |
+| `apps/web/` | Editorial React + Vite + Tailwind v4 installable PWA (Light & Dark themes: Overview, Discover, Event Profile, Sponsorship & Organizers/DPDP, Pipeline, Research Assistant, Submissions, Public `/submit`, Sources, Settings) | React 19 + Vite 6 + Tailwind v4 (`@airborn/web`) |
 | `crawler/` | Scheduled Python 3.12 crawl plane (governance, `robots.txt`, RSS/Sitemap/JSON-LD/HTML connectors, India normaliser, `rapidfuzz` dedupe, **Internet Verification Agent** `verifier_agent.py`, HMAC signer) | Python 3.12 via `uv` |
 | `.github/workflows/` | Free-tier GitHub Actions pipelines (`ci.yml`, `crawl.yml` daily/48h/weekly + `workflow_dispatch`, `weekly-maintenance.yml`) | GitHub Actions (`ubuntu-latest`, cached `npm` & `uv`) |
 | `docs/` | Living specs, governance, QA ledger, and agent continuity docs (`AGENT.md`, `MEMORY.md`, `DECISIONS.md`, `WORKFLOW.md`, `QA_AND_CHANGELOG.md`, `PRD-v1.1.md`, `SOURCE_AUDIT.md`, `LEGAL_DPDP.md`) | Markdown |
@@ -27,7 +27,7 @@ This file defines how any coding agent or developer operates inside the **AirBor
 4. **Never Fabricate Data or Assume Dates**: Unknown dates, start times, venues, contacts, and sponsorship tiers MUST remain `null` / `no_information`. **Never assume, extrapolate, or seed fictional event dates** — dates must be scraped verbatim from official websites/feeds with explicit Day + Month + 4-digit Year (`REQUIRE_PARTS=['day','month','year']`), or left `null` (`Date not announced`) when a page says `TBC` / `Date to be announced` or omits any part. Never display an assumed clock start time when only a calendar date is published. Never use bare keywords as sponsorship proof or render static placeholder charts.
 5. **DPDP Act 2023 Compliance**: Collect public business sponsorship contacts only (no personal social profiles or webmail), retain source URL attribution on every fact, apply retention expiry, and never commit personal-data exports or secrets (`.dev.vars`, `.env`, `.wrangler/`, `exports/`).
 6. **Read-Cached Scoring**: Compute deterministic scores (`Overall = 0.6 × R + 0.4 × S`, separate `Q` and `Confidence C`) on read and persist to `event_scores` **only** when `inputs_hash` changes.
-7. **Phase Gate**: Do **not** begin **Phase 5** implementation (Tiered cited Research Assistant) until the user explicitly approves advancing past the Phase 4 checkpoint.
+7. **V1 Feature Completeness (Phases 0–5 Complete)**: All 5 PRD phases are complete and verified. Keep optional AI/Vectorize/Telegram/Turnstile flags disabled by default (`"false"`) until production Cloudflare credentials are configured.
 
 ---
 
@@ -51,7 +51,7 @@ npm run dev
 # Full typecheck + Vite PWA production build
 npm run build
 
-# Worker Vitest suite (CPU benchmark + Phases 1–4 = 21 tests)
+# Worker Vitest suite (CPU benchmark + Phases 1–5 = 25 tests)
 npm test
 
 # Python 3.12 crawler, Verifier & Forecaster pytest suite (9 tests)

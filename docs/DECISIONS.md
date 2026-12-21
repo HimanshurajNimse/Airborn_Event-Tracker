@@ -121,3 +121,12 @@
   4. Hash both one-time Telegram link codes and revocable `.ics` feed tokens via Web Crypto `SHA-256` so raw tokens are shown once and never stored in plaintext in D1.
 - **Rationale**: Keeps the entire workflow plane secure, auditable, DPDP-compliant, and `₹0` (`79.74 KiB` gzip Worker bundle vs `3 MB` free limit).
 - **Consequences**: Verified by `workflow-phase4.test.ts` (`21/21` total `Vitest`) and `test_forecaster_phase4.py` (`9/9` total `pytest`).
+
+### ADR-018: Three-Tier Cited Research Assistant with Zero-Neuron FTS5 Baseline & Automatic Quota Governor Degradation
+- **Context**: Phase 5 delivers `/assistant` under PRD Section 11 & Zero-Cost Rule #4/#7 (*"Every optional AI feature has a deterministic fallback; the app is fully usable with AI switched off; Cloudflare moved some Workers AI models to Paid-only in July 2026 — the system must degrade gracefully"*).
+- **Decision**:
+  1. Make **Tier 1 (Deterministic D1 `events_fts` + structured intent parser + live Bayesian `hydrateAndScoreEvents`)** the zero-cost default (`0` Neurons, `< 3 ms` Worker CPU), emitting inline `[C1]..[Cn]` citations tied to verbatim `sponsorship_opportunities.evidence_text` or `events.primary_url`.
+  2. Strip FTS5 syntax operators and conversational intent stopwords (`direct`, `public`, `business`, `upcoming`, `runs`, etc.) in `parseQuestionIntent` so natural questions never trigger SQLite `FTS5` syntax errors or over-restrict lexical matching when a structured filter (`contactable_only`, `confirmed_evidence_only`, `cities`, `categories`) captures the intent.
+  3. Gate **Tier 2 (Cloudflare Vectorize `@cf/baai/bge-small-en-v1.5`)** and **Tier 3 (Workers AI `@cf/meta/llama-3.1-8b-instruct-fast`)** behind `VECTORIZE_ENABLED` / `AI_ENABLED` AND `canConsumeNeurons(quota)` (`< 80%` daily 10,000 Neuron cap), degrading seamlessly to Tier 1 with an explicit `fallback_reason` whenever disabled, unbound, or above 80% Neuron usage.
+- **Rationale**: Guarantees 100% cited, zero-hallucination answers at `₹0` whether AI is off, quota-exhausted, or enabled.
+- **Consequences**: Verified by `assistant-phase5.test.ts` (`25/25` total `Vitest`), `86.41 KiB` gzip Worker dry-run bundle, and `5/5` live browser `/assistant` checks.

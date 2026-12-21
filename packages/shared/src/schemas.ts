@@ -357,3 +357,16 @@ export const CalendarTokenCreateSchema = z.object({
     })
     .default({ interested: true, deadlines: true, pipeline_actions: true }),
 });
+
+// --- PHASE 5: TIERED CITED RESEARCH ASSISTANT ---
+
+export const AssistantQuerySchema = z.object({
+  question: z.string().trim().min(3, 'Ask a question of at least 3 characters').max(600),
+  city: z.string().max(80).optional(),
+  category: z.string().max(80).optional(),
+  include_completed: z.boolean().default(false),
+  include_forecasts: z.boolean().default(true),
+  max_results: z.number().int().min(1).max(12).default(6),
+});
+
+export type AssistantQueryInput = z.infer<typeof AssistantQuerySchema>;

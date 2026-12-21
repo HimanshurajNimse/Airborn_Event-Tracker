@@ -32,6 +32,7 @@ import { handleSignedIngest } from './ingest/handler';
 import { writeAuditLog } from './lib/audit';
 import { generateId, verifyIngestHmac } from './lib/crypto';
 import { registerPhase4Routes } from './phase4/routes';
+import { registerPhase5Routes } from './phase5/assistant';
 import { computeDeterministicScore } from './scoring/engine';
 import type { AppContext, Env } from './types';
 
@@ -513,13 +514,22 @@ interface DbEventRow {
 
 async function hydrateAndScoreEvents(
   db: D1Database,
-  opts: { cityFilter?: string | null; eventId?: string | null; limit?: number } = {},
+  opts: { cityFilter?: string | null; eventId?: string | null; eventIds?: string[] | null; limit?: number } = {},
 ) {
-  const { cityFilter = null, eventId = null, limit = 30 } = opts;
+  const { cityFilter = null, eventId = null, eventIds: requestedIds = null, limit = 30 } = opts;
   const config = await loadDynamicConfig(db);
+  if (requestedIds && requestedIds.length === 0) {
+    return { events: [], rowsRead: 0, rowsWritten: 0, config };
+  }
   const eventsQuery = eventId
     ? db.prepare('SELECT * FROM events WHERE deleted_at IS NULL AND id = ? LIMIT 1').bind(eventId)
-    : cityFilter
+    : requestedIds
+      ? db
+          .prepare(
+            `SELECT * FROM events WHERE deleted_at IS NULL AND id IN (${requestedIds.map(() => '?').join(', ')})`,
+          )
+          .bind(...requestedIds)
+      : cityFilter
       ? db
           .prepare(
             `SELECT * FROM events
@@ -2307,6 +2317,9 @@ app.get('/api/v1/admin/audit-logs', requireRole('admin'), async (c) => {
 
 // Phase 4: Pipeline Kanban, Outreach, Pitch Drafts, Public /submit, Telegram, .ics & Forecasts
 registerPhase4Routes(app);
+
+// Phase 5: Tiered Cited Research Assistant (Tier 1 FTS5 + Optional Vectorize & Workers AI)
+registerPhase5Routes(app, { hydrateAndScoreEvents, loadDynamicConfig });
 
 // Static Assets Fallback for Production Workers Deployment
 app.all('*', async (c) => {

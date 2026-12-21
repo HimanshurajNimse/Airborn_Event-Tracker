@@ -46,7 +46,12 @@ This file records verified facts about the project state, user preferences, and 
     - Python recurring event forecaster (`crawler/airborn_crawler/forecaster.py`) with median month/day/lead-time cadence detection and `low`/`medium`/`high` confidence.
     - Editorial Light/Dark UI (`apps/web/`): `PipelinePage.tsx` (8-stage Kanban, deal inspector, outreach logger, pitch draft workspace), `PublicSubmitPage.tsx` (`/submit`), `SubmissionsPage.tsx` (`/submissions`), `DistributionsPanel.tsx` (Settings → `Distributions & alerts` tab), and `+ Add to pipeline` button on `EventDetailPage.tsx`.
     - Automated verification: `npm run build` PASS (`134.99 KiB` gzip web JS), Vitest `21/21` PASS (5 files), Python `pytest` `9/9` PASS, `wrangler deploy --dry-run` PASS (`79.74 KiB` gzip).
-- **Current Checkpoint**: **Paused before Phase 5** (awaiting explicit user approval for the Tiered Cited Research Assistant).
+  - **Phase 5 — Tiered Cited Research Assistant (V1 Complete)**: Complete & verified:
+    - Added `AssistantQuerySchema` (`packages/shared/src/schemas.ts`) and optional `AI` / `VECTORIZE` bindings (`apps/worker/src/types.ts`).
+    - Built 3-tier cited retrieval engine (`apps/worker/src/phase5/assistant.ts`): deterministic natural-language intent & conversational stopword parser (`parseQuestionIntent`), Tier 1 D1 `events_fts` (FTS5) + scoped `hydrateAndScoreEvents` (`WHERE id IN (...)`) + `[C1]..[Cn]` verifiable source citations (`0` Neurons, `₹0`), optional Tier 2 Cloudflare Vectorize semantic recall (`@cf/baai/bge-small-en-v1.5`), optional Tier 3 Workers AI grounded summary (`@cf/meta/llama-3.1-8b-instruct-fast`), and automatic Quota Governor `>80%` Neuron fallback to Tier 1.
+    - Built editorial Light/Dark `AssistantPage.tsx` (`/assistant`) with active tier & Neuron budget pills, 1-click starter prompts, city/discipline/forecast/past-edition scope controls, parsed intent chips, grounded synthesis, matched event cards (`+ Pipeline` action), and verifiable `[C1]..[Cn]` source citations ledger; wired `/assistant` in `App.tsx` (100% of navigation links now live).
+    - Automated & live browser verification: `npm run build` PASS (`137.06 KiB` gzip web JS), Vitest `25/25` PASS (6 files), Python `pytest` `9/9` PASS, `wrangler deploy --dry-run` PASS (`86.41 KiB` gzip vs `3 MB` free limit), and live browser `/assistant` walkthrough `5/5` PASS (`0` console/HTTP errors).
+- **Current Checkpoint**: **All V1 Phases (0–5) Complete & Verified** — ready for optional Cloudflare Workers Free + D1 + GitHub Actions production deployment.
 - **Local Dev Servers**: **Running** (`http://localhost:5173` and `http://127.0.0.1:8787`, task `task-1047`) after full Phases 0–4 end-to-end verification (`9/9` live browser flows PASS, `21/21` Vitest PASS, `9/9` Python `pytest` PASS).
 
 ---
@@ -87,4 +92,4 @@ This file records verified facts about the project state, user preferences, and 
 
 ## 4. Open Items & Pending Next Steps
 
-- **Phase 5 (Tiered Cited Research Assistant — awaiting approval)**: Tier 1 Deterministic D1 `events_fts` (FTS5) + structured SQL cited answers (default at `₹0` with `AI_ENABLED="false"`), plus optional Tier 2 Vectorize semantic retrieval and Tier 3 Workers AI cited synthesis behind feature flags and `QuotaGovernor` neuron protection.
+- **Optional Next Step (Cloudflare Free + GitHub Actions Cloud Cutover)**: Create production D1 (`wrangler d1 create airborn-events-db`), run `wrangler d1 migrations apply` + `seed.sql`, set `INGEST_HMAC_SECRET` & Google/GitHub OAuth secrets, deploy Worker + PWA assets (`wrangler deploy`), and configure `AIRBORN_WORKER_URL` + `INGEST_HMAC_SECRET` in GitHub Repository Secrets.

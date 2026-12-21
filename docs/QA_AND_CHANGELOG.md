@@ -1,7 +1,7 @@
 # Airborn Event Intelligence — QA, Edge Cases, Test Ledger & Changelog
 
 *Living engineering & QA ledger maintained across every build phase and UI iteration.*  
-*Last updated: 21 December 2026 (IST) · Current Checkpoint: **Phases 0–4 Complete & Verified (Paused before Phase 5)***
+*Last updated: 21 December 2026 (IST) · Current Checkpoint: **All V1 Phases (0–5) Complete & Verified (`v1.0.0-phase5`)***
 
 ---
 
@@ -10,14 +10,15 @@
 | Suite / Layer | Runner / Target | Cases | Status | Duration / Metric |
 | :--- | :--- | :---: | :---: | :--- |
 | **Worker Crypto & 10 ms CPU Benchmark** | `Vitest` (`apps/worker/test/cpu-benchmark.test.ts`) | 1 (40x loop) | **PASS** | `< 2.5 ms` avg RS256 + `< 0.5 ms` HMAC (limit: `10 ms`) |
-| **Phase 1 Foundation, Security & 6h Watchdog** | `Vitest` (`apps/worker/test/foundation.test.ts`) | 6 | **PASS** | `351 ms` |
-| **Phase 2 Discovery, Clusters & Refresh** | `Vitest` (`apps/worker/test/discovery-phase2.test.ts`) | 3 | **PASS** | `285 ms` |
-| **Phase 3 Intelligence, Feedback, Sponsorship & DPDP** | `Vitest` (`apps/worker/test/intelligence-phase3.test.ts`) | 6 | **PASS** | `483 ms` |
-| **Phase 4 Pipeline, Pitch, Submit, Telegram, `.ics` & Forecasts** | `Vitest` (`apps/worker/test/workflow-phase4.test.ts`) | 5 | **PASS** | `414 ms` |
-| **Python 3.12 Crawler, Verifier, Cache & Forecaster** | `pytest` (`crawler/tests/`) | 9 | **PASS** | `17.89 s` (includes `test_forecaster_phase4.py`) |
-| **Workspace TypeScript, Vite PWA Build & Wrangler Dry-Run** | `tsc --noEmit` + `vite build` + `wrangler --dry-run` | 4 targets | **PASS** | Web: `134.99 KiB` gzip (`dist/assets/index-Cv3MJtA0.js`), `7.84 KiB` CSS gzip · Worker: `79.74 KiB` gzip |
+| **Phase 1 Foundation, Security & 6h Watchdog** | `Vitest` (`apps/worker/test/foundation.test.ts`) | 6 | **PASS** | `335 ms` |
+| **Phase 2 Discovery, Clusters & Refresh** | `Vitest` (`apps/worker/test/discovery-phase2.test.ts`) | 3 | **PASS** | `311 ms` |
+| **Phase 3 Intelligence, Feedback, Sponsorship & DPDP** | `Vitest` (`apps/worker/test/intelligence-phase3.test.ts`) | 6 | **PASS** | `364 ms` |
+| **Phase 4 Pipeline, Pitch, Submit, Telegram, `.ics` & Forecasts** | `Vitest` (`apps/worker/test/workflow-phase4.test.ts`) | 5 | **PASS** | `380 ms` |
+| **Phase 5 Tiered Cited Research Assistant** | `Vitest` (`apps/worker/test/assistant-phase5.test.ts`) | 4 | **PASS** | `314 ms` (Tier 1 FTS5 citations, operator sanitization, forecasts/pipeline, Tier 2/3 + `>80%` Neuron fallback) |
+| **Python 3.12 Crawler, Verifier, Cache & Forecaster** | `pytest` (`crawler/tests/`) | 9 | **PASS** | `6.03 s` (includes `test_forecaster_phase4.py`) |
+| **Workspace TypeScript, Vite PWA Build & Wrangler Dry-Run** | `tsc --noEmit` + `vite build` + `wrangler --dry-run` | 4 targets | **PASS** | Web: `137.06 KiB` gzip (`dist/assets/index-BUowtUlo.js`), `7.93 KiB` CSS gzip · Worker: `86.41 KiB` gzip |
 | **Official Logo Icons & Asset Cleanliness** | `System.Drawing` + `Select-String` | 5 icons + ref scan | **PASS** | `64`, `180`, `192`, `512` PNG + embedded `icon.svg`; `0` leftover temp Figma / chart refs |
-| **Live Browser Full-Stack E2E (Phases 0–4 + Light/Dark)** | `http://localhost:5173` → `127.0.0.1:8787` (D1) | 9 flows + 3 polish re-checks | **PASS (9/9)** | Public `/submit` (`201`), Login, `/`, `/events` + past filter, `/events/:id`, `/sponsorship` + CSV, `/pipeline` + Outreach + Pitch Draft, `/submissions` moderation, `/sources`, `/settings` Telegram/`.ics`/Forecasts, Light & Dark modes (`0` console/4xx/5xx errors) |
+| **Live Browser Full-Stack E2E (Phases 0–5 + Light/Dark)** | `http://localhost:5173` → `127.0.0.1:8787` (D1) | 14 checks across all routes | **PASS (14/14)** | `/submit`, Login, `/`, `/events`, `/events/:id`, `/sponsorship`, `/pipeline`, `/assistant`, `/submissions`, `/sources`, `/settings` in Light & Dark modes (`0` console/4xx/5xx errors) |
 
 ---
 
@@ -45,6 +46,7 @@ Every build, test, dependency, or external integration failure encountered durin
 | **FAIL-16** | Automation Tests | `pipeline.py` & `foundation.test.ts` | `ImportError: cannot import name 'normalize_title_stem'` in `pipeline.py`; `FOREIGN KEY constraint failed` in new `foundation.test.ts` test | `normalise.py` function is named `normalize_stem`; test referenced `usr_viewer_seed` instead of `test-seed.sql`'s `usr_viewer_01`. | Imported `normalize_stem` in `pipeline.py` (`8/8` `pytest` PASS) and bound `usr_viewer_01` / `evt_nashik_trail_2027` / `org_godavari_endurance` (`16/16` `Vitest` PASS). | **FIXED** |
 | **FAIL-17** | Phase 4 Tests | `apps/worker/test/workflow-phase4.test.ts` | `POST /api/v1/pipeline` returned `409`; `submissions` count after honeypot was `1` instead of `0` | `test-seed.sql` already seeds a pipeline item for `evt_nashik_trail_2027` and 1 sample submission row. | Cleared `pipeline_items` prior to duplicate-guard assertion and compared `subCountAfterBot` against `subCountBeforeBot` (`21/21` `Vitest` PASS). | **FIXED** |
 | **FAIL-18** | Phase 4 Live UI QA | `PipelinePage.tsx` & `SubmissionsPage.tsx` | Primary buttons (`+ Add event to pipeline`, active `Pending` / `Deal details` tabs) showed low-contrast white text in Light Mode | Phase 4 pages referenced `--ab-accent-solid` before it was declared in `index.css` instead of `--ab-btn-primary-bg` / `--ab-btn-primary-text`. | Added `--ab-accent-solid`, `--ab-accent-text`, `--ab-ink-secondary`, `--ab-pill-olive-*` to `index.css` and switched Phase 4 primary buttons to `--ab-btn-primary-bg` / `--ab-btn-primary-text`; visually re-verified in Light & Dark mode (`3/3` PASS). | **FIXED** |
+| **FAIL-19** | Phase 5 Build | `AssistantPage.tsx` & `assistant.ts` | `TS2305`/`TS2724` badge export names (`PriorityBadge`, `EvidenceClassBadge`) and `Record<string, unknown>` organizer mismatch on `hydrateAndScoreEvents` | `Badges.tsx` exports `PriorityBadge` & `EvidenceClassBadge`; `hydrateAndScoreEvents` returns `Record<string, unknown>` for D1 child rows. | Imported exact badge names and widened `HydratedOrganizerLike` / `HydratedOpportunityLike` (`npm run build` & `25/25` `Vitest` PASS). | **FIXED** |
 
 ---
 
@@ -79,6 +81,7 @@ Every build, test, dependency, or external integration failure encountered durin
 | **EDGE-25** | Watchdog Masking Its Own Staleness (`index.ts`) | `runDispatcherWatchdog` queried `job_runs WHERE status IN ('succeeded','partial')` without excluding `job_type = 'dispatcher_watchdog'`, then wrote its own `'succeeded'` row | After the first watchdog tick, its own `job_runs` row looked `< 6h` old and masked a dead crawler indefinitely. | Filtered freshness query with `AND job_type NOT IN ('dispatcher_watchdog', 'manual_dispatch')` and added a 2-tick regression assertion in `foundation.test.ts`. |
 | **EDGE-26** | Stateless CI Runner Redundant D1 Writes (`governance.py`, `pipeline.py`, `index.ts`) | Ephemeral GitHub Actions runners start with an empty disk every day, re-parsing and re-upserting unchanged source pages into D1 | Wastes daily D1 `100,000` write budget and Actions minutes when official sites haven't changed. | Exported `conditional_cache` (`ETag`, `Last-Modified`, `content_hash`) + `quota_gate` from `GET /api/v1/crawler/sources` and pre-seeded `PoliteCrawlerClient.seed_conditional_cache`; verified live (`8/8` unchanged Maharashtra URLs skipped in `17s`, `0` redundant event writes). |
 | **EDGE-27** | Multi-Year Past Edition Forecast Rollover (`phase4/routes.ts`) | Past edition from `2023-10-15` refreshed in `Dec 2026`: `Math.max(2026, 2024)` produced `2026-10-15`, which had already elapsed 2 months earlier | `Forecast (inferred)` window lands in an already-past month of the current year. | Added future-timestamp rollover (`if (new Date(forecastDateIso) <= now) nextYear = now.getUTCFullYear() + 1`) + stale past-forecast cleanup on refresh; verified live (`NDA Marathon` rolled to `15 Oct 2027`) and asserted in `workflow-phase4.test.ts`. |
+| **EDGE-28** | Conversational Intent Words Diluting FTS5 (`phase5/assistant.ts`) | Prompt `"Which organizers have a direct public business email or WhatsApp contact?"` passed `direct`, `public`, `business` to `events_fts MATCH`, yielding `0` lexical matches | Valid structured-intent queries (`contactable_only = true`) miss real contactable organizers whose event descriptions don't literally say `"direct public business"`. | Added conversational intent modifiers (`direct`, `public`, `business`, `runs`, `edition`, `tier`, `signals`, `windows`, `status`, etc.) to `STOPWORDS` and asserted contactability retrieval in `assistant-phase5.test.ts`. |
 
 ---
 
@@ -202,3 +205,9 @@ Every build, test, dependency, or external integration failure encountered durin
 - Implemented Python recurring cadence engine in `crawler/airborn_crawler/forecaster.py` (`test_forecaster_phase4.py`).
 - Built editorial Light/Dark UI: `PipelinePage.tsx`, `PublicSubmitPage.tsx`, `SubmissionsPage.tsx`, `DistributionsPanel.tsx` (Settings → `Distributions & alerts`), `+ Add to pipeline` on `EventDetailPage.tsx`, and wired `/pipeline`, `/submissions`, `/submit` in `App.tsx`.
 - Verified `21/21` Worker `Vitest` + `9/9` Python `pytest` + `npm run build` (`134.99 KiB` gzip web) + `wrangler deploy --dry-run` (`79.74 KiB` gzip Worker).
+
+### Phase 5 — Tiered Cited Research Assistant & V1 Completion (21 Dec 2026)
+- Added `AssistantQuerySchema` in `packages/shared/src/schemas.ts` and optional `AI` / `VECTORIZE` bindings in `apps/worker/src/types.ts`.
+- Implemented `apps/worker/src/phase5/assistant.ts` (`GET /api/v1/assistant/status`, `POST /api/v1/assistant/query`) with natural-language intent & stopword parsing, Tier 1 D1 `events_fts` + scoped `hydrateAndScoreEvents` (`WHERE id IN (...)`) + `[C1]..[Cn]` verifiable source citations (`0` Neurons default), optional Tier 2 Cloudflare Vectorize semantic recall, optional Tier 3 Workers AI grounded synthesis, and automatic `>80%` Quota Governor neuron fallback to Tier 1.
+- Built editorial Light/Dark `apps/web/src/pages/AssistantPage.tsx` and wired `/assistant` in `App.tsx` (100% of navigation links now live).
+- Verified `25/25` Worker `Vitest` (6 suites) + `9/9` Python `pytest` + `npm run build` (`137.06 KiB` gzip web) + `wrangler deploy --dry-run` (`86.41 KiB` gzip Worker) + `5/5` live browser `/assistant` walkthrough checks (`0` console/HTTP errors).
