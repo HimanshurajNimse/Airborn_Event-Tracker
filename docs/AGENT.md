@@ -1,6 +1,6 @@
 # Airborn Event Intelligence — Agent Operating Guide (`AGENT.md`)
 
-*Last updated: 20 December 2026 (IST)*
+*Last updated: 21 December 2026 (IST)*
 
 This file defines how any coding agent or developer operates inside the **AirBorn** repository so work stays aligned with [PRD-v1.1.md](PRD-v1.1.md), user preferences, and verified guardrails.
 
@@ -27,7 +27,7 @@ This file defines how any coding agent or developer operates inside the **AirBor
 4. **Never Fabricate Data or Assume Dates**: Unknown dates, start times, venues, contacts, and sponsorship tiers MUST remain `null` / `no_information`. **Never assume, extrapolate, or seed fictional event dates** — dates must be scraped verbatim from official websites/feeds with explicit Day + Month + 4-digit Year (`REQUIRE_PARTS=['day','month','year']`), or left `null` (`Date not announced`) when a page says `TBC` / `Date to be announced` or omits any part. Never display an assumed clock start time when only a calendar date is published. Never use bare keywords as sponsorship proof or render static placeholder charts.
 5. **DPDP Act 2023 Compliance**: Collect public business sponsorship contacts only (no personal social profiles or webmail), retain source URL attribution on every fact, apply retention expiry, and never commit personal-data exports or secrets (`.dev.vars`, `.env`, `.wrangler/`, `exports/`).
 6. **Read-Cached Scoring**: Compute deterministic scores (`Overall = 0.6 × R + 0.4 × S`, separate `Q` and `Confidence C`) on read and persist to `event_scores` **only** when `inputs_hash` changes.
-7. **Phase Gate**: Do **not** begin **Phase 4+** implementation (Pipeline Kanban board, pitch drafts, public `/submit` form, Telegram bot, `.ics` feeds, recurring forecasts) until the user explicitly approves advancing past the Phase 3 checkpoint.
+7. **Phase Gate**: Do **not** begin **Phase 5** implementation (Tiered cited Research Assistant) until the user explicitly approves advancing past the Phase 4 checkpoint.
 
 ---
 
@@ -51,10 +51,10 @@ npm run dev
 # Full typecheck + Vite PWA production build
 npm run build
 
-# Worker Vitest suite (CPU benchmark + Phase 1 + Phase 2 + Phase 3 = 16 tests)
+# Worker Vitest suite (CPU benchmark + Phases 1–4 = 21 tests)
 npm test
 
-# Python 3.12 crawler & Internet Verification Agent pytest suite (8 tests)
+# Python 3.12 crawler, Verifier & Forecaster pytest suite (9 tests)
 Set-Location "C:\Users\deven\OneDrive\Desktop\AirBorn\crawler"; uv run --python 3.12 pytest
 
 # Cloudflare Worker bundle dry-run

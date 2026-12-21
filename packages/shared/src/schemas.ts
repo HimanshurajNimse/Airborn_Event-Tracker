@@ -3,7 +3,9 @@ import {
   DISCOVERY_METHODS,
   EVIDENCE_CLASSES,
   OPPORTUNITY_TYPES,
+  OUTREACH_CHANNELS,
   PIPELINE_STAGES,
+  PITCH_TEMPLATES,
   SOURCE_PERMISSION_STATUSES,
   USER_ROLES,
 } from './constants';
@@ -263,4 +265,95 @@ export const OnboardingSeedSchema = z.object({
 
 export const DpdpRedactionSchema = z.object({
   reason: z.string().min(3).max(300).default('DPDP Act 2023 personal-data redaction request'),
+});
+
+// --- PHASE 4: PIPELINE, OUTREACH, PITCH DRAFTS, PUBLIC SUBMIT, TELEGRAM & .ICS ---
+
+export const CreatePipelineItemSchema = z.object({
+  event_id: z.string().min(3).max(80),
+  opportunity_id: z.string().max(80).nullable().optional(),
+  stage: z.enum(PIPELINE_STAGES).default('identified'),
+  owner_user_id: z.string().max(80).nullable().optional(),
+  next_action: z.string().max(300).nullable().optional(),
+  next_action_due_utc: z.string().datetime().nullable().optional(),
+  notes: z.string().max(2000).nullable().optional(),
+});
+
+export const CreateOutreachRecordSchema = z.object({
+  event_id: z.string().min(3).max(80),
+  organizer_id: z.string().max(80).nullable().optional(),
+  pipeline_item_id: z.string().max(80).nullable().optional(),
+  channel: z.enum(OUTREACH_CHANNELS),
+  summary: z.string().min(3).max(1500),
+  contacted_at: z.string().datetime().optional(),
+  response_status: z
+    .enum(['awaiting_reply', 'replied_positive', 'replied_neutral', 'declined', 'follow_up_needed'])
+    .default('awaiting_reply'),
+});
+
+export const CreatePitchDraftSchema = z.object({
+  event_id: z.string().min(3).max(80),
+  organizer_id: z.string().max(80).nullable().optional(),
+  pipeline_item_id: z.string().max(80).nullable().optional(),
+  template_key: z.enum(PITCH_TEMPLATES).default('apparel_partner_intro'),
+  offer_summary: z.string().min(5).max(800),
+  use_ai_polish: z.boolean().default(false),
+});
+
+export const PatchPitchDraftSchema = z.object({
+  generated_body: z.string().min(10).max(5000).optional(),
+  review_status: z.enum(['draft', 'reviewed', 'used']).optional(),
+});
+
+export const PublicSubmissionSchema = z.object({
+  event_title: z.string().min(4).max(200),
+  city: z.string().min(2).max(80),
+  venue_name: z.string().max(200).nullable().optional(),
+  start_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format when a confirmed date is known')
+    .nullable()
+    .optional()
+    .or(z.literal('')),
+  end_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format')
+    .nullable()
+    .optional()
+    .or(z.literal('')),
+  category: z.string().min(2).max(80),
+  organizer_name: z.string().min(2).max(160),
+  business_email: z.string().email().max(254),
+  business_phone: z.string().max(40).nullable().optional(),
+  website_url: SafeHttpsUrlSchema.nullable().optional().or(z.literal('')),
+  sponsorship_package_details: z.string().max(2000).nullable().optional(),
+  consent_dpdp: z.literal(true, {
+    errorMap: () => ({ message: 'Explicit DPDP Act 2023 business-contact consent is required' }),
+  }),
+  website_hp: z.string().max(200).optional(), // Hidden honeypot field (must remain empty for humans)
+  turnstile_token: z.string().max(2048).optional(),
+});
+
+export const ModerateSubmissionSchema = z.object({
+  action: z.enum(['approve', 'reject', 'spam']),
+  review_notes: z.string().max(800).optional(),
+});
+
+export const TelegramAlertPrefsSchema = z.object({
+  p1_events: z.boolean().default(true),
+  deadlines: z.boolean().default(true),
+  overdue_pipeline: z.boolean().default(true),
+  forecasts: z.boolean().default(true),
+  weekly_digest: z.boolean().default(true),
+  system_health: z.boolean().default(true),
+});
+
+export const CalendarTokenCreateSchema = z.object({
+  filter_prefs: z
+    .object({
+      interested: z.boolean().default(true),
+      deadlines: z.boolean().default(true),
+      pipeline_actions: z.boolean().default(true),
+    })
+    .default({ interested: true, deadlines: true, pipeline_actions: true }),
 });

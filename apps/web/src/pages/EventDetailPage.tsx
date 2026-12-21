@@ -135,6 +135,21 @@ export function EventDetailPage({ user }: { user: ApiUser }) {
     }
   }
 
+  async function addToPipeline() {
+    if (!id) return;
+    setActionMsg(null);
+    setError(null);
+    try {
+      await apiFetch('/api/v1/pipeline', {
+        method: 'POST',
+        body: JSON.stringify({ event_id: id, stage: 'identified' }),
+      });
+      setActionMsg('Added event to Sponsorship Pipeline (stage: Identified). Open Pipeline to draft pitches or log outreach.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not add to pipeline');
+    }
+  }
+
   async function verifyFromOfficialWebsite() {
     if (!id) return;
     setVerifyBusy(true);
@@ -228,6 +243,15 @@ export function EventDetailPage({ user }: { user: ApiUser }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {canAct && (
+            <button
+              type="button"
+              onClick={addToPipeline}
+              className="inline-flex items-center rounded-[6px] bg-[var(--ab-accent-solid)] px-[14px] py-[10px] text-[12px] font-semibold text-white hover:opacity-90 transition cursor-pointer"
+            >
+              + Add to pipeline
+            </button>
+          )}
           {canAct && (
             <button
               type="button"

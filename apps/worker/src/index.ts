@@ -31,6 +31,7 @@ import { evaluateCrawlerWriteGate, getQuotaSnapshot, recordQuotaUsage } from './
 import { handleSignedIngest } from './ingest/handler';
 import { writeAuditLog } from './lib/audit';
 import { generateId, verifyIngestHmac } from './lib/crypto';
+import { registerPhase4Routes } from './phase4/routes';
 import { computeDeterministicScore } from './scoring/engine';
 import type { AppContext, Env } from './types';
 
@@ -2304,6 +2305,9 @@ app.get('/api/v1/admin/audit-logs', requireRole('admin'), async (c) => {
   return c.json({ logs: res.results ?? [], request_id: c.get('requestId') });
 });
 
+// Phase 4: Pipeline Kanban, Outreach, Pitch Drafts, Public /submit, Telegram, .ics & Forecasts
+registerPhase4Routes(app);
+
 // Static Assets Fallback for Production Workers Deployment
 app.all('*', async (c) => {
   if (c.env.ASSETS) {
@@ -2335,6 +2339,7 @@ export interface WatchdogSummary {
   past_events_completed: number;
   dpdp_organizers_redacted: number;
   expired_sessions_pruned: number;
+  overdue_pipeline_reminded: number;
   auto_dispatched_github: boolean;
 }
 
@@ -2415,6 +2420,50 @@ export async function runDispatcherWatchdog(env: Env, now = new Date()): Promise
   ]);
   const expiredSessionsPruned = Number(sessionSweep?.meta?.changes ?? 0);
 
+  // 3b. Flag overdue pipeline next-actions once (reminded_at prevents duplicate spam)
+  const overduePipelines = await env.DB.prepare(
+    `SELECT p.id, p.owner_user_id, p.next_action, p.next_action_due_utc, e.title AS event_title
+     FROM pipeline_items p
+     JOIN events e ON e.id = p.event_id
+     WHERE p.deleted_at IS NULL
+       AND p.stage NOT IN ('won', 'lost', 'not_now')
+       AND p.next_action_due_utc IS NOT NULL
+       AND p.next_action_due_utc < ?
+       AND p.overdue_reminded_at IS NULL
+     LIMIT 25`,
+  )
+    .bind(nowIso)
+    .all<{
+      id: string;
+      owner_user_id: string | null;
+      next_action: string | null;
+      next_action_due_utc: string;
+      event_title: string;
+    }>();
+
+  let overduePipelineReminded = 0;
+  const overdueRows = overduePipelines.results ?? [];
+  if (overdueRows.length > 0) {
+    const remStmts: D1PreparedStatement[] = [];
+    for (const row of overdueRows) {
+      remStmts.push(
+        env.DB.prepare(`UPDATE pipeline_items SET overdue_reminded_at = ? WHERE id = ?`).bind(nowIso, row.id),
+        env.DB.prepare(
+          `INSERT INTO notifications (id, user_id, alert_type, severity, title, body, link_path, channel, created_at)
+           VALUES (?, ?, 'pipeline_overdue_action', 'warning', ?, ?, '/pipeline', 'dashboard', ?)`,
+        ).bind(
+          generateId('ntf'),
+          row.owner_user_id,
+          `Overdue pipeline follow-up: ${row.event_title}`,
+          `${row.next_action || 'Follow-up action'} was due on ${row.next_action_due_utc.slice(0, 10)}.`,
+          nowIso,
+        ),
+      );
+    }
+    await env.DB.batch(remStmts);
+    overduePipelineReminded = overdueRows.length;
+  }
+
   // 4. Check crawler freshness (excluding watchdog/manual_dispatch bookkeeping rows)
   const lastCrawl = await env.DB.prepare(
     `SELECT finished_at
@@ -2486,11 +2535,17 @@ export async function runDispatcherWatchdog(env: Env, now = new Date()): Promise
     past_events_completed: pastEventsCompleted,
     dpdp_organizers_redacted: dpdpOrganizersRedacted,
     expired_sessions_pruned: expiredSessionsPruned,
+    overdue_pipeline_reminded: overduePipelineReminded,
     auto_dispatched_github: autoDispatchedGithub,
   };
 
   const totalWrites =
-    (isStale ? 1 : 0) + pastEventsCompleted + dpdpOrganizersRedacted * 2 + (expiredSessionsPruned > 0 ? 1 : 0) + 1;
+    (isStale ? 1 : 0) +
+    pastEventsCompleted +
+    dpdpOrganizersRedacted * 2 +
+    (expiredSessionsPruned > 0 ? 1 : 0) +
+    overduePipelineReminded * 2 +
+    1;
 
   await env.DB.prepare(
     `INSERT INTO job_runs (id, job_type, trigger_source, status, items_processed, items_written, response_summary_json, started_at, finished_at)

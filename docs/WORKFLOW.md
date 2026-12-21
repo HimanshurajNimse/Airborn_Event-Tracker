@@ -1,7 +1,7 @@
 # Airborn Event Intelligence — Development & Verification Workflow (`WORKFLOW.md`)
 
 *Standard Operating Procedure for building, verifying, documenting, and checkpointing every phase.*  
-*Last updated: 20 December 2026 (IST)*
+*Last updated: 21 December 2026 (IST)*
 
 ---
 
@@ -93,5 +93,5 @@ uv run --python 3.12 python -m airborn_crawler.pipeline --demo-fixtures --worker
 - [x] **Phase 2**: Python 3.12 connectors, India IST normaliser, `rapidfuzz` dedupe & conflict tracking, live QA audit & hardening, manual URL & source registration.
 - [x] **UI Polish**: Figma editorial restyle (`BFbaqiYW4xt3msg7wIX45Z`), placeholder chart removal, official `AIRBORN` logo icons, semantic Light/Dark theme (`--ab-*`).
 - [x] **Phase 3**: Intelligence — Bayesian shrinkage learning (`0.3×` category dampening), dynamic `scoring_weights` + onboarding seed, `SponsorshipPage.tsx` (12 types / 4 classes / CSV export / Verify & Reject), Organizers & DPDP directory + PII-free Admin redaction, Zero-Assumed-Dates + Internet Verification Agent, and Free-Tier Automation (`.github/workflows/ci.yml`, `crawl.yml`, `weekly-maintenance.yml`, stateless conditional HTTP caching, Quota Preflight, 6h self-healing watchdog; `16/16` Vitest + `8/8` `pytest`).
-- [ ] **Phase 4**: Pipeline Kanban board, pitch drafts, public organizer `/submit` form, Telegram bot/alerts, `.ics` feeds, recurring event forecasts *(awaiting approval)*.
-- [ ] **Phase 5**: Tiered cited Research Assistant (`FTS5` default + optional Vectorize / Workers AI).
+- [x] **Phase 4**: Sponsorship Pipeline Kanban + Outreach Logs, Grounded Pitch Drafts (human-reviewed, never auto-sent), Public Organizer `/submit` portal + Staff Moderation Queue, Free Telegram Bot alerts & webhook, Revocable `.ics` calendar feeds, and Recurring Event `Forecast (inferred)` engine (`21/21` Vitest + `9/9` `pytest`).
+- [ ] **Phase 5**: Tiered cited Research Assistant (`FTS5` default + optional Vectorize / Workers AI) *(awaiting approval)*.

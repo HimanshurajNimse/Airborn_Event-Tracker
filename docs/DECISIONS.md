@@ -111,3 +111,13 @@
   4. Ship `.github/workflows/ci.yml`, `.github/workflows/crawl.yml` (off-minute jittered daily/48h/weekly schedules + `workflow_dispatch`), and `.github/workflows/weekly-maintenance.yml` (`verify_only` + `/api/v1/health`) with `uv` caching, `concurrency` groups, and tight `timeout-minutes` (~75 mins/month total).
 - **Rationale**: Maximizes reliability, DPDP compliance, and write/minute conservation across 100% free-tier infrastructure (`₹0`).
 - **Consequences**: Verified live against local D1 (`8/8` unchanged official sources skipped in `17s`, `0` redundant event writes) and covered by automated `Vitest` (`16/16`) and `pytest` (`8/8`) tests.
+
+### ADR-017: Modular Phase 4 Worker Routes, Grounded Zero-AI Pitch Drafts & Strictly Moderated Public `/submit`
+- **Context**: Phase 4 adds 6 workflow and distribution capabilities (Pipeline Kanban + Outreach, Pitch Drafts, Public `/submit` + Moderation, Telegram Bot, `.ics` Calendar Feeds, and Recurring Forecasts) while preserving our `₹0` zero-cost guarantee, `< 10 ms` Worker CPU budget, and DPDP Act 2023 compliance.
+- **Decision**:
+  1. Isolate all Phase 4 routes inside `apps/worker/src/phase4/routes.ts` mounted on `app` to keep `apps/worker/src/index.ts` modular.
+  2. Generate deterministic pitch drafts strictly from verified D1 fields + `sourced_stats_json` citations (`is_ai_polished = 0`, `review_status = 'draft'`, never auto-sent), avoiding fabricated runner/budget claims and consuming `0` AI neurons by default.
+  3. Protect public `POST /api/v1/submissions` with a silent honeypot (`website_hp` → `202` with `0` D1 writes), optional Cloudflare Turnstile (`TURNSTILE_ENABLED`), 5/hr per-IP-hash rate limiting, mandatory DPDP consent (`consent_dpdp: true`), and a strict `pending` moderation queue before atomic publish.
+  4. Hash both one-time Telegram link codes and revocable `.ics` feed tokens via Web Crypto `SHA-256` so raw tokens are shown once and never stored in plaintext in D1.
+- **Rationale**: Keeps the entire workflow plane secure, auditable, DPDP-compliant, and `₹0` (`79.74 KiB` gzip Worker bundle vs `3 MB` free limit).
+- **Consequences**: Verified by `workflow-phase4.test.ts` (`21/21` total `Vitest`) and `test_forecaster_phase4.py` (`9/9` total `pytest`).

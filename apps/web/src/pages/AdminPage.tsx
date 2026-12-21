@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { QuotaPill, RoleBadge, StatusPill, getInitials } from '../components/Badges';
+import { DistributionsPanel } from '../components/DistributionsPanel';
 import {
   apiFetch,
   formatIstDateTime,
@@ -37,13 +38,13 @@ interface AuditLogRow {
   created_at: string;
 }
 
-type SettingsTab = 'workspace' | 'team' | 'quota' | 'audit';
+type SettingsTab = 'workspace' | 'distributions' | 'team' | 'quota' | 'audit';
 
 export function AdminPage({ user }: { user: ApiUser }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as SettingsTab | null) ?? 'workspace';
   const [activeTab, setActiveTab] = useState<SettingsTab>(
-    ['workspace', 'team', 'quota', 'audit'].includes(initialTab) ? initialTab : 'workspace',
+    ['workspace', 'distributions', 'team', 'quota', 'audit'].includes(initialTab) ? initialTab : 'workspace',
   );
 
   const [quota, setQuota] = useState<QuotaSnapshot | null>(null);
@@ -425,6 +426,7 @@ export function AdminPage({ user }: { user: ApiUser }) {
         {(
           [
             ['workspace', 'Workspace'],
+            ['distributions', 'Distributions & alerts'],
             ['team', 'Team access'],
             ['quota', 'Quota & scoring'],
             ['audit', 'Audit ledger'],
@@ -456,6 +458,9 @@ export function AdminPage({ user }: { user: ApiUser }) {
           {errorMsg}
         </div>
       )}
+
+      {/* Distributions & Alerts Tab (Phase 4: Telegram, .ics Feeds & Forecasts) */}
+      {activeTab === 'distributions' && <DistributionsPanel user={user} />}
 
       {/* Workspace + Scoring Split */}
       {activeTab === 'workspace' && (

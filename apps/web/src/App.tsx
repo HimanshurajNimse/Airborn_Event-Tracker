@@ -18,9 +18,12 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
+import { PipelinePage } from './pages/PipelinePage';
 import { LegalDpdpPage, PhaseModulePreviewPage } from './pages/PreferencesPage';
+import { PublicSubmitPage } from './pages/PublicSubmitPage';
 import { SourcesPage } from './pages/SourcesPage';
 import { SponsorshipPage } from './pages/SponsorshipPage';
+import { SubmissionsPage } from './pages/SubmissionsPage';
 
 interface NavEntry {
   to: string;
@@ -60,6 +63,11 @@ const WORKSPACE_LINKS: NavEntry[] = [
 ];
 
 const ADMIN_LINKS: NavEntry[] = [
+  {
+    to: '/submissions',
+    label: 'Submissions',
+    icon: '/assets/icon-pipeline.svg',
+  },
   {
     to: '/sources',
     label: 'Data sources',
@@ -296,18 +304,7 @@ function AuthenticatedShell({ user, onLogout }: { user: ApiUser; onLogout: () =>
             <Route path="/admin" element={<Navigate to="/settings?tab=team" replace />} />
             <Route path="/preferences" element={<Navigate to="/settings?tab=workspace" replace />} />
             <Route path="/sponsorship" element={<SponsorshipPage user={user} />} />
-            <Route
-              path="/pipeline"
-              element={
-                <PhaseModulePreviewPage
-                  eyebrow="PARTNERSHIPS  /  PIPELINE"
-                  title="Sponsorship pipeline"
-                  subtitle="Track outreach, decisions and next steps across the active partnership slate."
-                  phase="Phase 4 Module — Paused Awaiting Approval"
-                  summary="Kanban board across Shortlisted / Identified → Researching → Contacted → In talks → Proposal sent → Confirmed / Won, with pitch drafts and overdue Telegram alerts."
-                />
-              }
-            />
+            <Route path="/pipeline" element={<PipelinePage user={user} />} />
             <Route
               path="/assistant"
               element={
@@ -320,18 +317,7 @@ function AuthenticatedShell({ user, onLogout }: { user: ApiUser; onLogout: () =>
                 />
               }
             />
-            <Route
-              path="/submissions"
-              element={
-                <PhaseModulePreviewPage
-                  eyebrow="INBOUND  /  MODERATION"
-                  title="Organizer submissions"
-                  subtitle="Moderate inbound events and sponsorship packages submitted by race directors."
-                  phase="Phase 4 Module — Paused Awaiting Approval"
-                  summary="Protected by Cloudflare Turnstile, honeypot trap, and rate limiting. Submissions never auto-publish without planner review."
-                />
-              }
-            />
+            <Route path="/submissions" element={<SubmissionsPage user={user} />} />
           </Routes>
         </main>
       </div>
@@ -365,22 +351,7 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/legal" element={<LegalDpdpPage />} />
-        <Route
-          path="/submit"
-          element={
-            <div className="min-h-screen bg-[var(--ab-canvas)] flex items-center justify-center p-6">
-              <div className="max-w-2xl w-full">
-                <PhaseModulePreviewPage
-                  eyebrow="PUBLIC INBOUND  /  ORGANIZERS"
-                  title="Submit an outdoor event"
-                  subtitle="Share your event details and sponsorship prospectus with the AIRBORN partnerships team."
-                  phase="Phase 4 Public Route"
-                  summary="Protected by Cloudflare Turnstile anti-abuse, honeypot validation, rate limits, and DPDP Act 2023 business-contact consent."
-                />
-              </div>
-            </div>
-          }
-        />
+        <Route path="/submit" element={<PublicSubmitPage />} />
         <Route
           path="*"
           element={

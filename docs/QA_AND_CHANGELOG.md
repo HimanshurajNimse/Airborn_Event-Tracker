@@ -1,7 +1,7 @@
 # Airborn Event Intelligence — QA, Edge Cases, Test Ledger & Changelog
 
 *Living engineering & QA ledger maintained across every build phase and UI iteration.*  
-*Last updated: 20 December 2026 (IST) · Current Checkpoint: **Phases 0–3 + Internet Verification Agent + Free-Tier Automation Verified (Paused before Phase 4)***
+*Last updated: 21 December 2026 (IST) · Current Checkpoint: **Phases 0–4 Complete & Verified (Paused before Phase 5)***
 
 ---
 
@@ -10,11 +10,12 @@
 | Suite / Layer | Runner / Target | Cases | Status | Duration / Metric |
 | :--- | :--- | :---: | :---: | :--- |
 | **Worker Crypto & 10 ms CPU Benchmark** | `Vitest` (`apps/worker/test/cpu-benchmark.test.ts`) | 1 (40x loop) | **PASS** | `< 2.5 ms` avg RS256 + `< 0.5 ms` HMAC (limit: `10 ms`) |
-| **Phase 1 Foundation, Security & 6h Watchdog** | `Vitest` (`apps/worker/test/foundation.test.ts`) | 6 | **PASS** | `326 ms` (includes past-event sweep, DPDP auto-redaction, session prune & preflight cache export) |
-| **Phase 2 Discovery, Clusters & Refresh** | `Vitest` (`apps/worker/test/discovery-phase2.test.ts`) | 3 | **PASS** | `246 ms` |
-| **Phase 3 Intelligence, Feedback, Sponsorship & DPDP** | `Vitest` (`apps/worker/test/intelligence-phase3.test.ts`) | 6 | **PASS** | `424 ms` (includes past-edition `completed` verifier & default filter test) |
-| **Python 3.12 Crawler, Verifier & Stateless Cache** | `pytest` (`crawler/tests/`) | 8 | **PASS** | `4.55 s` (includes stateless conditional cache seeding & quota preflight tests) |
-| **Workspace TypeScript, Vite PWA Build & Wrangler Dry-Run** | `tsc --noEmit` + `vite build` + `wrangler --dry-run` | 4 targets | **PASS** | Web: `125.16 KiB` gzip (`dist/assets/index-4lwHa68C.js`), `7.01 KiB` CSS gzip · Worker: `67.12 KiB` gzip |
+| **Phase 1 Foundation, Security & 6h Watchdog** | `Vitest` (`apps/worker/test/foundation.test.ts`) | 6 | **PASS** | `351 ms` |
+| **Phase 2 Discovery, Clusters & Refresh** | `Vitest` (`apps/worker/test/discovery-phase2.test.ts`) | 3 | **PASS** | `285 ms` |
+| **Phase 3 Intelligence, Feedback, Sponsorship & DPDP** | `Vitest` (`apps/worker/test/intelligence-phase3.test.ts`) | 6 | **PASS** | `483 ms` |
+| **Phase 4 Pipeline, Pitch, Submit, Telegram, `.ics` & Forecasts** | `Vitest` (`apps/worker/test/workflow-phase4.test.ts`) | 5 | **PASS** | `414 ms` |
+| **Python 3.12 Crawler, Verifier, Cache & Forecaster** | `pytest` (`crawler/tests/`) | 9 | **PASS** | `17.89 s` (includes `test_forecaster_phase4.py`) |
+| **Workspace TypeScript, Vite PWA Build & Wrangler Dry-Run** | `tsc --noEmit` + `vite build` + `wrangler --dry-run` | 4 targets | **PASS** | Web: `134.99 KiB` gzip (`dist/assets/index-Cv3MJtA0.js`), `7.84 KiB` CSS gzip · Worker: `79.74 KiB` gzip |
 | **Official Logo Icons & Asset Cleanliness** | `System.Drawing` + `Select-String` | 5 icons + ref scan | **PASS** | `64`, `180`, `192`, `512` PNG + embedded `icon.svg`; `0` leftover temp Figma / chart refs |
 | **Live Browser E2E Verification** | `http://localhost:5173` → `127.0.0.1:8787` (D1) | 6 flows (Phase 2) + 3 restyled views | **PASS** *(partial re-check)* | Phase 2: 6/6 PASS; Figma UI: `/`, `/events`, `/events/:id` verified (`0` console/404 errors); `/sources` & `/settings` light+dark spot-check pending |
 
@@ -42,6 +43,7 @@ Every build, test, dependency, or external integration failure encountered durin
 | **FAIL-14** | Web Build (OneDrive) | `apps/web` (`vite build`) | `EPERM, Permission denied: ...\apps\web\dist\icon-192.png` during `emptyDir` | Workspace resides inside Windows OneDrive (`OneDrive\Desktop\AirBorn`), which holds sync locks on binary PNGs in `dist/`. | Set `build: { emptyOutDir: false }` in `apps/web/vite.config.ts`; Vite overwrites assets cleanly in `4.71s`. | **FIXED** |
 | **FAIL-15** | Worker Typecheck | `apps/worker/src/index.ts` | `TS2345: Argument of type 'string \| null' is not assignable to parameter of type 'string'` (line 1709) | `row.primary_url \|\| row.registration_url` widened to `string \| null`. | Added `\|\| ''` fallback guard before calling `scrapeOfficialEventMetadata`; `tsc --noEmit` & `15/15` Vitest passed. | **FIXED** |
 | **FAIL-16** | Automation Tests | `pipeline.py` & `foundation.test.ts` | `ImportError: cannot import name 'normalize_title_stem'` in `pipeline.py`; `FOREIGN KEY constraint failed` in new `foundation.test.ts` test | `normalise.py` function is named `normalize_stem`; test referenced `usr_viewer_seed` instead of `test-seed.sql`'s `usr_viewer_01`. | Imported `normalize_stem` in `pipeline.py` (`8/8` `pytest` PASS) and bound `usr_viewer_01` / `evt_nashik_trail_2027` / `org_godavari_endurance` (`16/16` `Vitest` PASS). | **FIXED** |
+| **FAIL-17** | Phase 4 Tests | `apps/worker/test/workflow-phase4.test.ts` | `POST /api/v1/pipeline` returned `409`; `submissions` count after honeypot was `1` instead of `0` | `test-seed.sql` already seeds a pipeline item for `evt_nashik_trail_2027` and 1 sample submission row. | Cleared `pipeline_items` prior to duplicate-guard assertion and compared `subCountAfterBot` against `subCountBeforeBot` (`21/21` `Vitest` PASS). | **FIXED** |
 
 ---
 
@@ -191,3 +193,10 @@ Every build, test, dependency, or external integration failure encountered durin
 - Upgraded `PoliteCrawlerClient.seed_conditional_cache` (`governance.py`) and `pipeline.py` (`filter_sources_for_quota_gate`, `--run-type verify_only`, `--ignore-conditional-cache`) so ephemeral GitHub Actions runners check D1 quota **before** crawling and skip unchanged pages (`8/8` live official Maharashtra URLs skipped in `17s` with `0` redundant event writes).
 - Upgraded the single free 6-hour Cloudflare Worker cron `runDispatcherWatchdog` (`0 */6 * * *`) to auto-transition past-dated IST events to `completed`, auto-redact DPDP-expired organizer contacts (`organizer.dpdp_retention_auto_redacted` PII-free audit log), prune expired/revoked `sessions` & `>90d` read notifications, exclude `dispatcher_watchdog`/`manual_dispatch` from crawl staleness checks, and optionally auto-dispatch GitHub Actions `crawl.yml` if stale `>36h`.
 - Verified `16/16` Worker Vitest + `8/8` Python `pytest` + `npm run build` + `wrangler deploy --dry-run` (`67.12 KiB` gzip) + live local crawler conditional-cache run.
+
+### Phase 4 — Workflow, Outreach & Free Distribution Channels (21 Dec 2026)
+- Added Phase 4 shared schemas & constants (`OUTREACH_CHANNELS`, `PITCH_TEMPLATES`, Pipeline, Outreach, Pitch Drafts, Public Submissions, Moderation, Telegram Prefs, `.ics` Calendar Tokens) in `packages/shared/`.
+- Implemented `apps/worker/src/phase4/routes.ts` mounted on `app` + overdue pipeline single-reminder sweep in `runDispatcherWatchdog`: 8-stage Pipeline Kanban CRUD + outreach logs, deterministic sourced-only Pitch Draft generator (`draft` → `reviewed` → `used`, never auto-sent), public `/api/v1/submissions` (honeypot + Turnstile + IP-hash rate limit + DPDP consent) + staff moderation queue with atomic publish, free Telegram Bot 1-time link code + secret-verified webhook, revocable RFC 5545 `.ics` feeds, and Recurring Event `Forecast (inferred)` engine.
+- Implemented Python recurring cadence engine in `crawler/airborn_crawler/forecaster.py` (`test_forecaster_phase4.py`).
+- Built editorial Light/Dark UI: `PipelinePage.tsx`, `PublicSubmitPage.tsx`, `SubmissionsPage.tsx`, `DistributionsPanel.tsx` (Settings → `Distributions & alerts`), `+ Add to pipeline` on `EventDetailPage.tsx`, and wired `/pipeline`, `/submissions`, `/submit` in `App.tsx`.
+- Verified `21/21` Worker `Vitest` + `9/9` Python `pytest` + `npm run build` (`134.99 KiB` gzip web) + `wrangler deploy --dry-run` (`79.74 KiB` gzip Worker).

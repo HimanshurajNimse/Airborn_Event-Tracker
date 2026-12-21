@@ -50,6 +50,23 @@ export const PIPELINE_STAGES = [
 ] as const;
 export type PipelineStage = (typeof PIPELINE_STAGES)[number];
 
+export const OUTREACH_CHANNELS = [
+  'email',
+  'whatsapp_click_to_chat',
+  'phone',
+  'form',
+  'in_person',
+] as const;
+export type OutreachChannel = (typeof OUTREACH_CHANNELS)[number];
+
+export const PITCH_TEMPLATES = [
+  'apparel_partner_intro',
+  'merchandise_finisher_kit',
+  'community_activation',
+  'title_or_associate_inquiry',
+] as const;
+export type PitchTemplateKey = (typeof PITCH_TEMPLATES)[number];
+
 export const PRIORITY_BANDS = ['P1', 'P2', 'P3', 'P4'] as const;
 export type PriorityBand = (typeof PRIORITY_BANDS)[number];
 

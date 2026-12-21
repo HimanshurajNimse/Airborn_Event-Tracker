@@ -1,6 +1,6 @@
 # Airborn Event Intelligence — Persistent Project Memory (`MEMORY.md`)
 
-*Last updated: 20 December 2026 (IST)*
+*Last updated: 21 December 2026 (IST)*
 
 This file records verified facts about the project state, user preferences, and host environment so work can resume cleanly across sessions without re-discovering context.
 
@@ -40,8 +40,14 @@ This file records verified facts about the project state, user preferences, and 
     - Upgraded HMAC-protected `GET /api/v1/crawler/sources` to export `quota_gate`, `conditional_cache` (`ETag`, `Last-Modified`, `content_hash` from D1 `event_sources`), and `events_to_verify` (`TBC` & upcoming events).
     - Upgraded `PoliteCrawlerClient.seed_conditional_cache` (`governance.py`) and `pipeline.py` (`filter_sources_for_quota_gate`, `--run-type verify_only` / `refresh_48h`, `--ignore-conditional-cache`) so stateless GitHub Actions crawlers skip unchanged pages (`8/8` live Maharashtra sources skipped in `17s` with `0` redundant D1 event writes on repeat run) and exit cleanly in `<1s` if D1 writes exceed `80%`.
     - Upgraded single free Cloudflare Worker 6-hour cron `runDispatcherWatchdog` (`0 */6 * * *`) to auto-sweep past-dated `confirmed` events to `completed`, auto-redact expired DPDP organizer contacts (`organizer.dpdp_retention_auto_redacted` PII-free audit log), prune expired/revoked `sessions` & `>90d` read notifications, ignore its own `dispatcher_watchdog` rows when measuring crawl staleness, and optionally self-heal by dispatching GitHub Actions `crawl.yml` if stale `>36h`.
-- **Current Checkpoint**: **Paused before Phase 4** (awaiting explicit user approval for Telegram bot, `.ics` feeds, Pipeline Kanban board, Pitch drafts, Organizer submit form, and Recurring forecasts).
-- **Local Dev Servers**: **Running** (`http://localhost:5173` and `http://127.0.0.1:8787`, task `task-808`).
+  - **Phase 4 — Workflow, Outreach & Free Distribution Channels**: Complete & verified:
+    - Shared schemas & constants (`packages/shared/`): `OUTREACH_CHANNELS`, `PITCH_TEMPLATES`, `CreatePipelineItemSchema`, `CreateOutreachRecordSchema`, `CreatePitchDraftSchema`, `PatchPitchDraftSchema`, `PublicSubmissionSchema`, `ModerateSubmissionSchema`, `TelegramAlertPrefsSchema`, `CalendarTokenCreateSchema`.
+    - Modular Worker routes (`apps/worker/src/phase4/routes.ts`): 8-stage Pipeline Kanban CRUD + `409` duplicate guard + manual Outreach logging + 6h watchdog single overdue reminder; grounded deterministic Pitch Draft generator (`sourced_stats_json`, `is_ai_polished = false` default, `draft` → `reviewed` → `used`, never auto-sent); public `/api/v1/submissions` (honeypot trap, optional Cloudflare Turnstile, 5/hr per-IP-hash rate limit, mandatory DPDP consent, never auto-published) + staff moderation queue (`approve` atomically creates organizer + event + FTS5 + `organizer_submitted` sponsorship opportunity); free Telegram Bot 15m one-time link code + secret-verified `/api/v1/telegram/webhook` + 6 alert toggles; revocable/rotatable RFC 5545 `.ics` calendar feeds (`/api/v1/calendar/:token.ics`); and Recurring Event `Forecast (inferred)` engine (`GET /api/v1/forecasts`, `POST /api/v1/forecasts/refresh`).
+    - Python recurring event forecaster (`crawler/airborn_crawler/forecaster.py`) with median month/day/lead-time cadence detection and `low`/`medium`/`high` confidence.
+    - Editorial Light/Dark UI (`apps/web/`): `PipelinePage.tsx` (8-stage Kanban, deal inspector, outreach logger, pitch draft workspace), `PublicSubmitPage.tsx` (`/submit`), `SubmissionsPage.tsx` (`/submissions`), `DistributionsPanel.tsx` (Settings → `Distributions & alerts` tab), and `+ Add to pipeline` button on `EventDetailPage.tsx`.
+    - Automated verification: `npm run build` PASS (`134.99 KiB` gzip web JS), Vitest `21/21` PASS (5 files), Python `pytest` `9/9` PASS, `wrangler deploy --dry-run` PASS (`79.74 KiB` gzip).
+- **Current Checkpoint**: **Paused before Phase 5** (awaiting explicit user approval for the Tiered Cited Research Assistant).
+- **Local Dev Servers**: Stopped (restart with `npm run dev` whenever previewing).
 
 ---
 
